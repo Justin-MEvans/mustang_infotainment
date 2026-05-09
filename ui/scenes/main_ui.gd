@@ -6,24 +6,65 @@ extends Control
 
 var current_screen := "Home"
 
+const STATE_FILE_PATH := "res://data/fake_hardware_state.json"
+
 var fake_state := {
-	"git_version": "dev-local",
-	"screen_resolution": "1280x800",
-	"bluetooth_connected": false,
-	"audio_device_detected": false,
-	"ignition_on": true,
-	"reverse_signal": false,
-	"cpu_temp": "N/A",
-	"volume": 42,
-	"temperature": 72,
-	"fan_speed": 2,
-	"vent_mode": "Face"
+	"system": {
+		"git_version": "dev-local",
+		"screen_resolution": "1280x800",
+		"cpu_temp": "N/A"
+	},
+	"connectivity": {
+		"bluetooth_connected": false,
+		"phone_name": "No phone connected"
+	},
+	"audio": {
+		"audio_device_detected": false,
+		"volume": 42,
+		"muted": false
+	},
+	"vehicle": {
+		"ignition_on": true,
+		"reverse_signal": false
+	},
+	"climate": {
+		"temperature": 72,
+		"fan_speed": 2,
+		"vent_mode": "Face",
+		"ac_on": false,
+		"heat_on": false,
+		"defrost_on": false
+	},
+	"ui": {
+		"brightness": 80,
+		"theme": "dark-red"
+	}
 }
 
 func _ready() -> void:
+	load_fake_state()
 	build_top_bar()
 	build_bottom_nav()
 	show_home_screen()
+
+func load_fake_state() -> void:
+	if not FileAccess.file_exists(STATE_FILE_PATH):
+		print("State file not found: ", STATE_FILE_PATH)
+		return
+
+	var file_text := FileAccess.get_file_as_string(STATE_FILE_PATH)
+	var parsed = JSON.parse_string(file_text)
+
+	if parsed == null:
+		print("Failed to parse fake hardware state JSON")
+		return
+
+	if typeof(parsed) != TYPE_DICTIONARY:
+		print("Fake hardware state JSON is not a dictionary")
+		return
+
+	fake_state = parsed
+	print("Loaded fake hardware state from JSON")
 
 func clear_content() -> void:
 	for child in content_area.get_children():
@@ -57,7 +98,10 @@ func build_top_bar() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-	var status := make_label("BT: Off   Vol: %s   Ignition: On" % fake_state["volume"], 24)
+	var bt_status := "On" if fake_state["connectivity"]["bluetooth_connected"] else "Off"
+	var ignition_status := "On" if fake_state["vehicle"]["ignition_on"] else "Off"
+
+	var status := make_label("BT: Off   Vol: %s   Ignition: On" % fake_state["audio"]["volume"], 24)
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -142,14 +186,15 @@ func show_diagnostics_screen() -> void:
 	grid.add_theme_constant_override("h_separation", 32)
 	grid.add_theme_constant_override("v_separation", 16)
 
-	add_diagnostic_row(grid, "Git version", fake_state["git_version"])
-	add_diagnostic_row(grid, "Screen resolution", fake_state["screen_resolution"])
-	add_diagnostic_row(grid, "Bluetooth connected", yes_no(fake_state["bluetooth_connected"]))
-	add_diagnostic_row(grid, "Audio device", detected(fake_state["audio_device_detected"]))
-	add_diagnostic_row(grid, "Ignition", on_off(fake_state["ignition_on"]))
-	add_diagnostic_row(grid, "Reverse signal", on_off(fake_state["reverse_signal"]))
-	add_diagnostic_row(grid, "CPU temp", fake_state["cpu_temp"])
-	add_diagnostic_row(grid, "Volume level", str(fake_state["volume"]))
+	add_diagnostic_row(grid, "Git version", fake_state["system"]["git_version"])
+	add_diagnostic_row(grid, "Screen resolution", fake_state["system"]["screen_resolution"])
+	add_diagnostic_row(grid, "Bluetooth connected", yes_no(fake_state["connectivity"]["bluetooth_connected"]))
+	add_diagnostic_row(grid, "Phone", fake_state["connectivity"]["phone_name"])
+	add_diagnostic_row(grid, "Audio device", detected(fake_state["audio"]["audio_device_detected"]))
+	add_diagnostic_row(grid, "Ignition", on_off(fake_state["vehicle"]["ignition_on"]))
+	add_diagnostic_row(grid, "Reverse signal", on_off(fake_state["vehicle"]["reverse_signal"]))
+	add_diagnostic_row(grid, "CPU temp", fake_state["system"]["cpu_temp"])
+	add_diagnostic_row(grid, "Volume level", str(fake_state["audio"]["volume"]))
 
 	box.add_child(grid)
 
@@ -212,7 +257,7 @@ func show_music_screen() -> void:
 	var volume_slider := HSlider.new()
 	volume_slider.min_value = 0
 	volume_slider.max_value = 100
-	volume_slider.value = fake_state["volume"]
+	volume_slider.value = fake_state["audio"]["volume"]
 	volume_slider.custom_minimum_size = Vector2(500, 70)
 	volume_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -241,7 +286,7 @@ func show_climate_screen() -> void:
 	temp_row.alignment = BoxContainer.ALIGNMENT_CENTER
 
 	var temp_down := make_button("-", Vector2(120, 100))
-	var temp_label := make_label("%s°F" % fake_state["temperature"], 54)
+	var temp_label := make_label("%s°F" % fake_state["climate"]["temperature"], 54)
 	temp_label.custom_minimum_size = Vector2(240, 100)
 	var temp_up := make_button("+", Vector2(120, 100))
 
@@ -258,9 +303,9 @@ func show_climate_screen() -> void:
 
 	var climate_buttons := [
 		"Fan -",
-		"Fan Speed: %s" % fake_state["fan_speed"],
+		"Fan Speed: %s" % fake_state["climate"]["fan_speed"],
 		"Fan +",
-		"Vent: Face",
+		"Vent: %s" % fake_state["climate"]["vent_mode"],
 		"Defrost",
 		"A/C",
 		"Heat",

@@ -1,0 +1,32 @@
+{
+  "system": {
+    "git_version": "dev-local",
+    "screen_resolution": "1280x800",
+    "cpu_temp": "N/A"
+  },
+  "connectivity": {
+    "bluetooth_connected": false,
+    "phone_name": "No phone connected"
+  },
+  "audio": {
+    "audio_device_detected": false,
+    "volume": 75,
+    "muted": false
+  },
+  "vehicle": {
+    "ignition_on": true,
+    "reverse_signal": false
+  },
+  "climate": {
+    "temperature": 72,
+    "fan_speed": 2,
+    "vent_mode": "Face",
+    "ac_on": false,
+    "heat_on": false,
+    "defrost_on": false
+  },
+  "ui": {
+    "brightness": 80,
+    "theme": "dark-red"
+  }
+}
