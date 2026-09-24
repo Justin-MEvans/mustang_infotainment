@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://d1ulcpgn8c65q"]
+
+[ext_resource type="Script" uid="uid://bsevxj07hkxou" path="res://scripts/home_screen.gd" id="1_jmm66"]
+[ext_resource type="Texture2D" uid="uid://d2xuu4x0i5hxb" path="res://assets/MapsWidget/MapFake.png" id="3_03tgt"]
+[ext_resource type="Texture2D" uid="uid://bhu3ml2rksihu" path="res://assets/MapsWidget/LocationMarker.png" id="4_vdsf7"]
+
+[node name="HomeScreen" type="Control" unique_id=1125639064]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_jmm66")
+
+[node name="MapsWidget" type="PanelContainer" parent="." unique_id=50136319]
+layout_mode = 0
+offset_left = 862.0
+offset_top = 171.0
+offset_right = 1249.0
+offset_bottom = 693.0
+
+[node name="MapContent" type="Control" parent="MapsWidget" unique_id=1732835868]
+layout_mode = 2
+
+[node name="MapImage" type="TextureRect" parent="MapsWidget/MapContent" unique_id=555363332]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_03tgt")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="LocationMarker" type="TextureRect" parent="MapsWidget/MapContent" unique_id=336057670]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.735
+anchor_right = 0.5
+anchor_bottom = 0.735
+offset_left = -14.5
+offset_top = -40.670013
+offset_right = 17.5
+offset_bottom = 16.329987
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("4_vdsf7")
+expand_mode = 1
+stretch_mode = 5
+flip_v = true
+
+[node name="MapsTitle" type="Label" parent="MapsWidget/MapContent" unique_id=2067135614]
+layout_mode = 0
+offset_right = 187.0
+offset_bottom = 51.0
+theme_override_colors/font_color = Color(0, 0.41960785, 1, 1)
+theme_override_font_sizes/font_size = 35
+text = "MAPS"
+
+[node name="FullscreenMapsButton" type="Button" parent="MapsWidget/MapContent" unique_id=2096087130]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[connection signal="pressed" from="MapsWidget/MapContent/FullscreenMapsButton" to="." method="_on_fullscreen_maps_button_pressed"]
